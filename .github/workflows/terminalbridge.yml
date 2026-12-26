@@ -1,21 +1,27 @@
-name: TerminalBridge MCP Bootstrap
+name: TerminalBridge MCP Client Test
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+    paths:
+      - ".github/workflows/terminalbridge.yml"
+      - "tools/mcp_stdio_client.py"
 
 permissions:
   contents: read
 
 jobs:
-  bootstrap:
-    name: Install and verify TerminalBridge
+  mcp-client:
+    name: MCP stdio client handshake and safe tool call
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
@@ -24,14 +30,10 @@ jobs:
       - name: Install TerminalBridge CLI
         run: npm install --global @l0h1nth/terminalbridge
 
-      - name: Verify CLI is available
-        run: |
-          node --version
-          npm --version
-          terminalbridge --help
+      - name: Verify CLI
+        run: terminalbridge --help
 
-      - name: Report MCP connection limitation
-        run: |
-          echo "CLI installation verified on this GitHub-hosted runner."
-          echo "This runner is ephemeral; this workflow does not itself register"
-          echo "an MCP endpoint or connect it to the ChatGPT session."
+      - name: Run MCP client smoke test
+        env:
+          GITHUB_WORKSPACE: ${{ github.workspace }}
+        run: python3 tools/mcp_stdio_client.py
