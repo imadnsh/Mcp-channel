@@ -1,0 +1,37 @@
+name: TerminalBridge MCP Bootstrap
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    name: Install and verify TerminalBridge
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install TerminalBridge CLI
+        run: npm install --global @l0h1nth/terminalbridge
+
+      - name: Verify CLI is available
+        run: |
+          node --version
+          npm --version
+          terminalbridge --help
+
+      - name: Report MCP connection limitation
+        run: |
+          echo "CLI installation verified on this GitHub-hosted runner."
+          echo "This runner is ephemeral; this workflow does not itself register"
+          echo "an MCP endpoint or connect it to the ChatGPT session."
